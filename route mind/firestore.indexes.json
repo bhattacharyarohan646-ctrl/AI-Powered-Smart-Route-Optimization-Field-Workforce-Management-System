@@ -1,0 +1,26 @@
+{
+  "indexes": [
+    { "collectionGroup": "deliveries", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "deliveries", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "salesmanId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "deliveries", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "tasks", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "salesmanId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "notifications", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "recipientId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "notifications", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "recipientRole", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "live_locations", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "routes", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "routes", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "salesmanId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "routes", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "route_history", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "timestamp", "order": "DESCENDING" }] },
+    { "collectionGroup": "attendance", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" }] },
+    { "collectionGroup": "attendance", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "salesmanId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" }] },
+    { "collectionGroup": "driver_performance", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "driverId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "periodStart", "order": "DESCENDING" }] },
+    { "collectionGroup": "customers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "salesmanId", "order": "ASCENDING" }, { "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "updatedAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "ai_route_history", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "activity_logs", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "actorId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "activity_logs", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "action", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "analytics", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isDeleted", "order": "ASCENDING" }, { "fieldPath": "type", "order": "ASCENDING" }] },
+    { "collectionGroup": "conversations", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "participants", "arrayConfig": "CONTAINS" }, { "fieldPath": "lastMessageAt", "order": "DESCENDING" }] }
+  ],
+  "fieldOverrides": []
+}

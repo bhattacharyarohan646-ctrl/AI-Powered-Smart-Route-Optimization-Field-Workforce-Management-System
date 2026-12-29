@@ -1,0 +1,79 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ===================== HELPER FUNCTIONS =====================
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function admin() {
+      return signedIn() && profile().data.role == 'admin';
+    }
+
+    function driver() {
+      return signedIn() && (profile().data.role == 'driver' || profile().data.role == 'salesman');
+    }
+
+    function salesman() {
+      return signedIn() && profile().data.role == 'salesman';
+    }
+
+    function customer() {
+      return signedIn() && profile().data.role == 'customer';
+    }
+
+    function own(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validImage() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    function validDocument() {
+      return request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/.*|text/.*');
+    }
+
+    // ===================== PROFILES =====================
+    match /profiles/{uid}/{fileName} {
+      allow read: if own(uid) || admin();
+      allow write: if own(uid) && validImage();
+    }
+
+    // ===================== CUSTOMERS =====================
+    match /customers/{uid}/{fileName} {
+      allow read: if own(uid) || admin() || salesman();
+      allow write: if own(uid) && validImage();
+    }
+
+    // ===================== PROOF OF DELIVERY =====================
+    match /proofs/{driverId}/{deliveryId}/{fileName} {
+      allow read: if admin() || own(driverId) || customer();
+      allow write: if own(driverId) && (driver() || salesman()) && validImage();
+    }
+
+    // ===================== VEHICLES =====================
+    match /vehicles/{vehicleId}/{fileName} {
+      allow read: if signedIn();
+      allow write: if admin() && validImage();
+    }
+
+    // ===================== DOCUMENTS =====================
+    match /documents/{uid}/{fileName} {
+      allow read, write: if own(uid) || admin();
+    }
+
+    // ===================== SIGNATURES =====================
+    match /signatures/{driverId}/{deliveryId}/{fileName} {
+      allow read: if admin() || own(driverId) || customer();
+      allow write: if own(driverId) && (driver() || salesman()) && validImage();
+    }
+  }
+}

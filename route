@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===================== HELPER FUNCTIONS =====================
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function role() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? userDoc().data.role
+        : null;
+    }
+
+    function admin() { return role() == 'admin'; }
+    function driver() { return role() == 'driver'; }
+    function customer() { return role() == 'customer'; }
+    function own(id) { return signedIn() && request.auth.uid == id; }
+
+    // Standard create validation: enforces base document structure.
+    function standardCreate() {
+      return request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status is string
+        && request.resource.data.isDeleted == false
+        && request.resource.data.version == 1;
+    }
+
+    // Standard update validation: immutable fields preserved, version incremented.
+    function standardUpdate() {
+      return request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.version == resource.data.version + 1;
+    }
+
+    // Prevent destructive deletes; use soft-delete instead.
+    function noDelete() { return false; }
+
+    // ===================== USERS =====================
+    match /users/{userId} {
+      allow get: if own(userId) || admin();
+      allow list: if admin();
+      allow create: if own(userId) && standardCreate()
+        && request.resource.data.role in ['driver', 'customer'];
+      allow update: if admin() || (own(userId) && standardUpdate()
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.active == resource.data.active
+        && request.resource.data.isDeleted == resource.data.isDeleted);
+      allow delete: if noDelete();
+    }
+
+    // ===================== DRIVERS =====================
+    match /drivers/{driverId} {
+      allow get: if own(driverId) || admin();
+      allow list: if admin();
+      allow create: if own(driverId) && driver() && standardCreate()
+        && request.resource.data.role == 'driver';
+      allow update: if admin() || (own(driverId) && driver() && standardUpdate());
+      allow delete: if noDelete();
+    }
+
+    // ===================== CUSTOMERS =====================
+    match /customers/{customerId} {
+      allow get: if own(customerId) || admin();
+      allow list: if admin();
+      allow create: if own(customerId) && customer() && standardCreate()
+        && request.resource.data.role == 'customer';
+      allow update: if admin() || (own(customerId) && customer() && standardUpdate());
+      allow delete: if noDelete();
+    }
+
+    // ===================== DELIVERIES =====================
+    match /deliveries/{deliveryId} {
+      allow get: if admin()
+        || (driver() && resource.data.driverId == request.auth.uid)
+        || (customer() && resource.data.customerId == request.auth.uid);
+      allow list: if admin()
+        || (driver() && resource.data.driverId == request.auth.uid)
+        || (customer() && resource.data.customerId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update: if admin()
+        || (driver() && resource.data.driverId == request.auth.uid && standardUpdate()
+          && request.resource.data.driverId == resource.data.driverId
+          && request.resource.data.customerId == resource.data.customerId);
+      allow delete: if noDelete();
+    }
+
+    // ===================== ROUTES =====================
+    match /routes/{routeId} {
+      allow get, list: if admin() || (driver() && resource.data.driverId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update: if admin() || (driver() && resource.data.driverId == request.auth.uid && standardUpdate());
+      allow delete: if noDelete();
+    }
+
+    // ===================== TASKS =====================
+    match /tasks/{taskId} {
+      allow get, list: if admin() || (driver() && resource.data.driverId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update: if admin() || (driver() && resource.data.driverId == request.auth.uid && standardUpdate()
+        && request.resource.data.driverId == resource.data.driverId);
+      allow delete: if noDelete();
+    }
+
+    // ===================== LIVE LOCATIONS =====================
+    match /live_locations/{driverId} {
+      allow get, list: if admin() || own(driverId);
+      allow create: if own(driverId) && driver() && standardCreate();
+      allow update: if own(driverId) && driver() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== NOTIFICATIONS =====================
+    match /notifications/{notificationId} {
+      allow get, list: if admin() || (signedIn() && resource.data.recipientId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update: if admin() || (signedIn() && resource.data.recipientId == request.auth.uid && standardUpdate());
+      allow delete: if noDelete();
+    }
+
+    // ===================== ATTENDANCE =====================
+    match /attendance/{recordId} {
+      allow get, list: if admin() || (driver() && resource.data.driverId == request.auth.uid);
+      allow create: if driver() && request.resource.data.driverId == request.auth.uid && standardCreate();
+      allow update: if admin() || (driver() && resource.data.driverId == request.auth.uid && standardUpdate());
+      allow delete: if noDelete();
+    }
+
+    // ===================== ROUTE HISTORY =====================
+    match /route_history/{id} {
+      allow read: if admin() || (driver() && resource.data.driverId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update, delete: if false;
+    }
+
+    // ===================== DRIVER PERFORMANCE =====================
+    match /driver_performance/{id} {
+      allow read: if admin() || (driver() && resource.data.driverId == request.auth.uid);
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== AI ROUTE HISTORY =====================
+    match /ai_route_history/{id} {
+      allow read: if admin();
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== VEHICLES =====================
+    match /vehicles/{id} {
+      allow read: if admin() || driver();
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== REPORTS =====================
+    match /reports/{id} {
+      allow read: if admin();
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== ANALYTICS =====================
+    match /analytics/{id} {
+      allow read: if admin();
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== SETTINGS =====================
+    match /settings/{id} {
+      allow read: if admin();
+      allow create: if admin() && standardCreate();
+      allow update: if admin() && standardUpdate();
+      allow delete: if noDelete();
+    }
+
+    // ===================== ACTIVITY LOGS =====================
+    match /activity_logs/{id} {
+      allow read: if admin();
+      allow create: if signedIn() && standardCreate() && request.resource.data.actorId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
